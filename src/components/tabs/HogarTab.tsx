@@ -106,15 +106,16 @@ export const HogarTab: React.FC<HogarTabProps> = ({
   };
 
   return (
-    <div className="px-4 sm:px-6 py-6 pb-28 space-y-5 max-w-xl mx-auto">
+    <div className="px-4 sm:px-6 py-6 pb-28 md:pb-6 space-y-6 max-w-xl md:max-w-4xl lg:max-w-5xl mx-auto">
       {/* Title */}
       <div className="border-b border-[#dedfe2] pb-3">
         <h2 className="font-display text-[28px] font-extrabold text-[#0a0b0d] tracking-tight">Configuración del hogar</h2>
         <p className="text-xs text-[#5b616e]">Integrantes, reglas y preferencias del espacio</p>
       </div>
 
-      {/* Household Profile Card */}
-      <div className="p-6 bg-[#ffffff] rounded-[24px] border border-[#dedfe2] space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* Household Profile Card */}
+        <div className="lg:order-1 p-6 bg-[#ffffff] rounded-[24px] border border-[#dedfe2] space-y-4">
         <div className="flex items-center justify-between">
           <div>
             {isEditingName ? (
@@ -165,7 +166,7 @@ export const HogarTab: React.FC<HogarTabProps> = ({
       </div>
 
       {/* Members Section */}
-      <div className="p-6 bg-[#ffffff] rounded-[24px] border border-[#dedfe2] space-y-4">
+      <div className="lg:order-3 lg:row-span-3 p-6 bg-[#ffffff] rounded-[24px] border border-[#dedfe2] space-y-4">
         <div className="flex items-center justify-between border-b border-[#dedfe2] pb-3">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-[#0052ff]" />
@@ -272,7 +273,7 @@ export const HogarTab: React.FC<HogarTabProps> = ({
                               onTransferAdmin(m.id);
                               setTransferTargetId(null);
                             }}
-                            className="px-3 py-1.5 rounded-full bg-[#0052ff] text-[#ffffff] text-xs font-bold hover:bg-[#0045d8] transition-all shadow-xs"
+                            className="px-3 py-1.5 rounded-full bg-[#0052ff] text-[#ffffff] text-xs font-bold hover:bg-[#0045d8] transition-all"
                           >
                             Sí, reasignar
                           </button>
@@ -287,7 +288,7 @@ export const HogarTab: React.FC<HogarTabProps> = ({
                     ) : (
                       <button
                         onClick={() => setTransferTargetId(m.id)}
-                        className="w-full flex items-center justify-center gap-1.5 py-2 px-3 mt-1.5 rounded-full border border-[#dedfe2] bg-[#ffffff] hover:bg-[#0052ff]/5 hover:border-[#0052ff]/40 text-[#5b616e] hover:text-[#0052ff] text-xs font-semibold transition-all shadow-2xs"
+                        className="w-full flex items-center justify-center gap-1.5 py-2 px-3 mt-1.5 rounded-full border border-[#dedfe2] bg-[#ffffff] hover:bg-[#0052ff]/5 hover:border-[#0052ff]/40 text-[#5b616e] hover:text-[#0052ff] text-xs font-semibold transition-all"
                         title="Reasignar rol de administrador a este integrante"
                       >
                         <ArrowRightLeft className="w-3.5 h-3.5 text-[#0052ff]" />
@@ -303,7 +304,7 @@ export const HogarTab: React.FC<HogarTabProps> = ({
       </div>
 
       {/* Default Split Rule & Currency Preferences */}
-      <div className="p-6 bg-[#ffffff] rounded-[24px] border border-[#dedfe2] space-y-4">
+      <div className="lg:order-2 p-6 bg-[#ffffff] rounded-[24px] border border-[#dedfe2] space-y-4">
         <div className="flex items-center gap-2 border-b border-[#dedfe2] pb-3">
           <Sliders className="w-4 h-4 text-[#0052ff]" />
           <h4 className="text-[15px] font-bold text-[#0a0b0d]">Regla predeterminada de gastos</h4>
@@ -433,7 +434,7 @@ export const HogarTab: React.FC<HogarTabProps> = ({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -4, scale: 0.98 }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute left-0 right-0 mt-2 z-40 bg-[#ffffff] border border-[#dedfe2] rounded-[20px] shadow-xl overflow-hidden p-2 space-y-2 max-h-72 flex flex-col"
+                    className="absolute left-0 right-0 mt-2 z-40 bg-[#ffffff] border border-[#dedfe2] rounded-[20px] overflow-hidden p-2 space-y-2 max-h-72 flex flex-col"
                   >
                     {/* Search Input */}
                     <div className="relative px-1 pt-1">
@@ -499,50 +500,51 @@ export const HogarTab: React.FC<HogarTabProps> = ({
         </div>
       </div>
 
-      {/* Reset Demo Data & Logout */}
-      <div className="pt-2 space-y-2">
-        {onLogout && (
-          <button
-            onClick={onLogout}
-            className="w-full py-3.5 px-4 rounded-full border border-[#f0616d]/30 bg-[#f0616d]/10 text-[#f0616d] hover:bg-[#f0616d]/20 font-bold text-xs transition-all flex items-center justify-center gap-2"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Cerrar sesión</span>
-          </button>
-        )}
+        {/* Reset Demo Data & Logout */}
+        <div className="lg:order-4 pt-2 space-y-2">
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="w-full py-3.5 px-4 rounded-full border border-[#f0616d]/30 bg-[#f0616d]/10 text-[#f0616d] hover:bg-[#f0616d]/20 font-bold text-xs transition-all flex items-center justify-center gap-2"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Cerrar sesión</span>
+            </button>
+          )}
 
-        {resetConfirm ? (
-          <div className="p-5 bg-[#0a0b0d] text-[#ffffff] border border-[#0a0b0d] rounded-[24px] text-center space-y-3">
-            <p className="text-xs font-semibold">
-              ¿Restablecer datos iniciales de demostración?
-            </p>
-            <div className="flex gap-2 justify-center">
-              <button
-                onClick={() => {
-                  onResetData();
-                  setResetConfirm(false);
-                }}
-                className="px-5 py-2 bg-[#f0616d] text-[#ffffff] rounded-full text-xs font-semibold hover:bg-[#f0616d]/90"
-              >
-                Sí, restablecer
-              </button>
-              <button
-                onClick={() => setResetConfirm(false)}
-                className="px-5 py-2 bg-transparent text-[#ffffff] border border-[#ffffff]/40 rounded-full text-xs font-semibold hover:bg-[#ffffff]/10"
-              >
-                Cancelar
-              </button>
+          {resetConfirm ? (
+            <div className="p-5 bg-[#0a0b0d] text-[#ffffff] border border-[#0a0b0d] rounded-[24px] text-center space-y-3">
+              <p className="text-xs font-semibold">
+                ¿Restablecer datos iniciales de demostración?
+              </p>
+              <div className="flex gap-2 justify-center">
+                <button
+                  onClick={() => {
+                    onResetData();
+                    setResetConfirm(false);
+                  }}
+                  className="px-5 py-2 bg-[#f0616d] text-[#ffffff] rounded-full text-xs font-semibold hover:bg-[#f0616d]/90"
+                >
+                  Sí, restablecer
+                </button>
+                <button
+                  onClick={() => setResetConfirm(false)}
+                  className="px-5 py-2 bg-transparent text-[#ffffff] border border-[#ffffff]/40 rounded-full text-xs font-semibold hover:bg-[#ffffff]/10"
+                >
+                  Cancelar
+                </button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <button
-            onClick={() => setResetConfirm(true)}
-            className="w-full py-3.5 px-4 rounded-full border border-[#dedfe2] text-[#0a0b0d] hover:bg-[#f7f8f9] font-semibold text-xs transition-all flex items-center justify-center gap-2"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-[#5b616e]" />
-            <span>Restablecer datos demo</span>
-          </button>
-        )}
+          ) : (
+            <button
+              onClick={() => setResetConfirm(true)}
+              className="w-full py-3.5 px-4 rounded-full border border-[#dedfe2] text-[#0a0b0d] hover:bg-[#f7f8f9] font-semibold text-xs transition-all flex items-center justify-center gap-2"
+            >
+              <RefreshCw className="w-3.5 h-3.5 text-[#5b616e]" />
+              <span>Restablecer datos demo</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

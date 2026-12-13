@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { X, DollarSign, Calendar, Upload, AlertCircle, Check, Percent, Loader2, ChevronDown, Sparkles, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Category, Expense, Member, SplitType } from '../../types';
-import { formatAmount, formatDisplayName } from '../../utils/format';
+import { formatAmount, formatDisplayName, blockInvalidMoneyInput, sanitizeMoneyPaste } from '../../utils/format';
 import { matchCategoryFromTitle, MatchResult } from '../../utils/categoryMatcher';
 import { detectPotentialDuplicates, DuplicateMatch } from '../../utils/duplicateDetector';
 
@@ -306,12 +306,15 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                   <span className="text-2xl font-display font-extrabold text-[#0052ff] mr-1">$</span>
                   <input
                     type="number"
-                    step="1"
-                    min="1"
+                    step="0.01"
+                    min="0.01"
+                    inputMode="decimal"
                     required
                     placeholder="0"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
+                    onKeyDown={blockInvalidMoneyInput}
+                    onPaste={sanitizeMoneyPaste}
                     className="text-4xl font-display font-extrabold text-[#0a0b0d] bg-transparent text-center focus:outline-none w-56 placeholder:text-[#8a919e]"
                   />
                 </div>

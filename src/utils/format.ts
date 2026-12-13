@@ -1,3 +1,5 @@
+import React from 'react';
+
 /**
  * Utility to format currency values using dot (.) as thousands separator and without decimals.
  * Example: 250000 -> "$250.000" or "COP $250.000"
@@ -15,6 +17,25 @@ export function formatNumberOnly(amount: number): string {
   return rounded
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/**
+ * Event handler to prevent invalid characters in money inputs (e.g. -, +, e)
+ */
+export function blockInvalidMoneyInput(e: React.KeyboardEvent<HTMLInputElement>) {
+  if (['-', '+', 'e', 'E'].includes(e.key)) {
+    e.preventDefault();
+  }
+}
+
+/**
+ * Event handler to prevent pasting negative numbers or invalid strings in money inputs
+ */
+export function sanitizeMoneyPaste(e: React.ClipboardEvent<HTMLInputElement>) {
+  const pastedData = e.clipboardData.getData('text');
+  if (pastedData.includes('-') || pastedData.includes('e') || pastedData.includes('E')) {
+    e.preventDefault();
+  }
 }
 
 /**

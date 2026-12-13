@@ -7,9 +7,10 @@ describe('budgetInsights (Deterministic Zero-AI)', () => {
     {
       id: 'cat_fijos',
       name: 'Fijos',
+      icon: 'Home',
       color: '#000',
       budgetLimit: 1000000,
-      subcategories: []
+      subcategories: [],
     }
   ];
 

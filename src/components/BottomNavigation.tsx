@@ -19,7 +19,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#ffffff] border-t border-[#dedfe2]">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#ffffff] border-t border-[#dedfe2] md:hidden">
       <div className="max-w-lg mx-auto flex items-center justify-around px-4 py-2.5">
         {tabs.map((tab) => {
           const Icon = tab.icon;

@@ -12,11 +12,11 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
   onOpenSettleModal,
 }) => {
   return (
-    <div className="flex flex-col gap-2.5 px-4 sm:px-6 mb-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 px-4 sm:px-6 mb-6 lg:px-0">
       {/* 1. Add Expense Button - Primary Coinbase Blue Pill CTA */}
       <button
         onClick={onOpenAddExpense}
-        className="w-full flex items-center justify-center gap-2 bg-[#0052ff] text-[#ffffff] hover:bg-[#0052ff]/90 py-3.5 px-6 rounded-full text-xs font-semibold tracking-wide transition-all cursor-pointer shadow-xs"
+        className="w-full flex items-center justify-center gap-2 bg-[#0052ff] text-[#ffffff] hover:bg-[#0052ff]/90 py-3.5 px-6 rounded-full text-xs font-semibold tracking-wide transition-all cursor-pointer"
       >
         <PlusCircle className="w-4 h-4 text-[#ffffff]" />
         <span>Añadir gasto</span>

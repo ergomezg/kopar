@@ -68,7 +68,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({
   const recentExpenses = expenses.slice(0, 5);
 
   return (
-    <div className="px-4 sm:px-6 pb-28">
+    <div className="px-4 sm:px-6 pb-28 md:pb-6 lg:px-0">
       <div className="flex items-center justify-between mb-4 border-b border-[#dedfe2] pb-3">
         <h3 className="font-display text-[#0a0b0d] text-[22px] font-extrabold tracking-tight">
           Actividad reciente
@@ -84,7 +84,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({
 
       <div className="space-y-3">
         {recentExpenses.length === 0 ? (
-          <div className="bg-[#ffffff] p-8 rounded-[24px] text-center border border-[#dedfe2] space-y-3 shadow-xs">
+          <div className="bg-[#ffffff] p-8 rounded-[24px] text-center border border-[#dedfe2] space-y-3">
             <div className="w-12 h-12 rounded-full bg-[#eef0f3] text-[#0052ff] flex items-center justify-center mx-auto">
               <ShoppingBag className="w-6 h-6" />
             </div>
@@ -99,7 +99,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({
                 <button
                   type="button"
                   onClick={onOpenAddExpense}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0052ff] hover:bg-[#0045d8] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0052ff] hover:bg-[#0045d8] text-white text-xs font-bold transition-all cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Registrar primer gasto</span>
@@ -120,7 +120,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({
               >
                 {/* [ 1. ICONO ] */}
                 <div
-                  className="flex items-center justify-center rounded-full shrink-0 w-10 h-10 shadow-xs"
+                  className="flex items-center justify-center rounded-full shrink-0 w-10 h-10"
                   style={{ backgroundColor: category?.color || '#0a0b0d' }}
                 >
                   {getCategoryIcon(categoryIconName)}

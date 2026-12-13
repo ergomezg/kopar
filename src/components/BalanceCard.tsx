@@ -65,7 +65,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
   const netBalance = teDeben - debes;
 
   return (
-    <div className="px-3 pb-3 pt-[18px] sm:px-4 sm:pb-4 sm:pt-[18px]">
+    <div className="px-3 pb-3 pt-[18px] sm:px-4 sm:pb-4 sm:pt-[18px] lg:px-0 lg:pt-0">
       <div className="flex flex-col rounded-[24px] bg-[#ffffff] border border-[#dedfe2] relative">
         {/* Editorial Photo Banner */}
         <div 
@@ -78,7 +78,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
 
           {/* Household Name Pill in Top Left */}
           <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#0a0b0d]/75 backdrop-blur-xs text-[#ffffff] text-xs font-semibold border border-[#ffffff]/25 shadow-xs">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#0a0b0d]/75 backdrop-blur-xs text-[#ffffff] text-xs font-semibold border border-[#ffffff]/25">
               {householdName}
             </span>
           </div>
@@ -133,7 +133,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.96 }}
                       transition={{ duration: 0.15, ease: 'easeOut' }}
-                      className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 max-w-[calc(100vw-48px)] p-3 rounded-[14px] bg-[#0a0b0d] text-[#ffffff] text-left text-[12px] leading-[17px] font-normal shadow-xl z-50 pointer-events-none"
+                      className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 max-w-[calc(100vw-48px)] p-3 rounded-[14px] bg-[#0a0b0d] text-[#ffffff] text-left text-[12px] leading-[17px] font-normal border border-[#dedfe2]/20 z-50 pointer-events-none"
                       role="tooltip"
                     >
                       <p>

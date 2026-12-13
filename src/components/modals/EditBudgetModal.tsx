@@ -10,6 +10,12 @@ import {
 } from 'lucide-react';
 import { Category } from '../../types';
 import { CategoryBudgetCard } from '../budget/CategoryBudgetCard';
+import { blockInvalidMoneyInput, sanitizeMoneyPaste } from '../../utils/format';
+import {
+  DEFAULT_CATEGORY_PERCENTAGES,
+  adjustCategoryPercentage,
+  autoBalancePercentages,
+} from '../../utils/budgetAllocation';
 
 interface EditBudgetModalProps {
   isOpen: boolean;
@@ -19,13 +25,6 @@ interface EditBudgetModalProps {
   categorySpentMap: Record<string, number>;
   onSaveBudgets: (updatedBudgets: Record<string, number>) => void;
 }
-
-const DEFAULT_CATEGORY_PERCENTAGES: Record<string, number> = {
-  cat_fijos: 50,
-  cat_recurrentes: 20,
-  cat_ocasionales: 20,
-  cat_imprevistos: 10,
-};
 
 export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
   isOpen,
@@ -76,11 +75,10 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
   const isFormValid = Number(totalMonthlyBudget) > 0 && isPercentageBalanced;
 
   const handlePercentageChange = (categoryId: string, value: number) => {
-    const clamped = Math.max(0, Math.min(100, isNaN(value) ? 0 : value));
-    setCategoryPercentages((prev) => ({
-      ...prev,
-      [categoryId]: clamped,
-    }));
+    const categoryIds = categories.map((c) => c.id);
+    setCategoryPercentages((prev) =>
+      adjustCategoryPercentage(categoryIds, prev, lockedCategoryIds, categoryId, value)
+    );
   };
 
   const handleToggleLock = (categoryId: string) => {
@@ -96,53 +94,10 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
   };
 
   const handleAutoBalancePercentages = () => {
-    if (categories.length === 0) return;
-    const keys = categories.map((c) => c.id);
-    
-    // Identify locked vs unlocked categories
-    const lockedKeys = keys.filter((k) => lockedCategoryIds[k]);
-    const unlockedKeys = keys.filter((k) => !lockedCategoryIds[k]);
-
-    // If all are locked or none unlocked, we cannot adjust unlocked categories
-    if (unlockedKeys.length === 0) {
-      return;
-    }
-
-    // Calculate sum of locked percentages
-    const lockedSum = lockedKeys.reduce((acc, k) => acc + (categoryPercentages[k] || 0), 0);
-    const targetUnlockedTotal = Math.max(0, 100 - lockedSum);
-
-    const newPercentages: Record<string, number> = { ...categoryPercentages };
-
-    // Sum of currently assigned percentages to unlocked categories
-    const currentUnlockedSum = unlockedKeys.reduce((acc, k) => acc + (categoryPercentages[k] || 0), 0);
-
-    if (currentUnlockedSum === 0 || targetUnlockedTotal === 0) {
-      // Distribute evenly among unlocked categories
-      const baseShare = Math.floor(targetUnlockedTotal / unlockedKeys.length);
-      let remainder = targetUnlockedTotal % unlockedKeys.length;
-
-      unlockedKeys.forEach((key) => {
-        const extra = remainder > 0 ? 1 : 0;
-        newPercentages[key] = baseShare + extra;
-        if (remainder > 0) remainder--;
-      });
-    } else {
-      // Distribute proportionally based on current non-zero ratios
-      let accumulated = 0;
-      unlockedKeys.forEach((key, index) => {
-        if (index === unlockedKeys.length - 1) {
-          newPercentages[key] = Math.max(0, targetUnlockedTotal - accumulated);
-        } else {
-          const ratio = (categoryPercentages[key] || 0) / currentUnlockedSum;
-          const assigned = Math.round(ratio * targetUnlockedTotal);
-          newPercentages[key] = assigned;
-          accumulated += assigned;
-        }
-      });
-    }
-
-    setCategoryPercentages(newPercentages);
+    const categoryIds = categories.map((c) => c.id);
+    setCategoryPercentages((prev) =>
+      autoBalancePercentages(categoryIds, prev, lockedCategoryIds)
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -222,10 +177,15 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
                   </span>
                   <input
                     type="number"
+                    min="0.01"
+                    inputMode="decimal"
+                    step="0.01"
                     value={totalMonthlyBudget}
                     onChange={(e) =>
                       setTotalMonthlyBudget(e.target.value === '' ? '' : Number(e.target.value))
                     }
+                    onKeyDown={blockInvalidMoneyInput}
+                    onPaste={sanitizeMoneyPaste}
                     placeholder="5200000"
                     className="w-full h-11 pl-[60px] pr-3.5 bg-[#ffffff] border border-[#dedfe2] rounded-[12px] text-sm font-semibold text-[#0a0b0d] placeholder:text-[#8a919e] focus:outline-none focus:border-[#0052ff] transition-all leading-normal"
                   />

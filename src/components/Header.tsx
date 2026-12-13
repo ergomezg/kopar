@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { UserPlus, Bell, Check, Trash2, User, Shield, LogOut, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Member } from '../types';
+import { Member, ActiveTab } from '../types';
 import { AppLogo } from './AppLogo';
 import { formatDisplayName } from '../utils/format';
 
@@ -41,12 +41,20 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   },
 ];
 
+const TAB_TITLES: Record<string, string> = {
+  inicio: 'Inicio',
+  actividad: 'Historial',
+  presupuesto: 'Presupuesto',
+  hogar: 'Ajustes',
+};
+
 interface HeaderProps {
   currentMember?: Member;
   allMembers?: Member[];
   onSwitchUser?: (member: Member) => void;
   onOpenInvite: () => void;
   onLogout?: () => void;
+  activeTab?: ActiveTab;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -55,6 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSwitchUser,
   onOpenInvite,
   onLogout,
+  activeTab = 'inicio',
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -93,11 +102,17 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between bg-[#ffffff] px-6 py-4 border-b border-[#dedfe2]">
-      {/* Title: KOPAR Brand with AppLogo */}
-      <div className="flex items-center gap-2">
+      {/* Title: KOPAR Brand on mobile, Section Context on desktop */}
+      <div className="flex items-center gap-2 md:hidden">
         <AppLogo className="w-6 h-6 rounded-[7px]" />
         <h1 className="font-display text-[20px] font-extrabold tracking-wider text-[#0a0b0d] select-none">
           KOPAR
+        </h1>
+      </div>
+
+      <div className="hidden md:flex items-center gap-2">
+        <h1 className="font-display text-[20px] font-extrabold text-[#0a0b0d] select-none">
+          {TAB_TITLES[activeTab] || 'Inicio'}
         </h1>
       </div>
 
@@ -150,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute right-0 mt-2 w-72 rounded-[24px] bg-[#ffffff] border border-[#dedfe2] p-4 z-50 shadow-xl space-y-3.5"
+                className="absolute right-0 mt-2 w-72 rounded-[24px] bg-[#ffffff] border border-[#dedfe2] p-4 z-50 space-y-3.5"
               >
                 {/* Current User Info */}
                 <div className="flex items-center gap-3 pb-3 border-b border-[#dedfe2]">
@@ -274,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute right-0 mt-2 w-80 sm:w-92 rounded-[24px] bg-[#ffffff] border border-[#dedfe2] p-4 z-50 shadow-xl"
+                className="absolute right-0 mt-2 w-80 sm:w-92 rounded-[24px] bg-[#ffffff] border border-[#dedfe2] p-4 z-50"
               >
                 <div className="flex items-center justify-between pb-3 border-b border-[#dedfe2]">
                   <div className="flex items-center gap-2">

@@ -2,7 +2,7 @@ import React from 'react';
 
 export const BalanceCardSkeleton: React.FC = () => {
   return (
-    <div className="bg-[#ffffff] border border-[#dedfe2] rounded-[24px] p-6 shadow-xs animate-pulse">
+    <div className="bg-[#ffffff] border border-[#dedfe2] rounded-[24px] p-6 animate-pulse">
       {/* Top row */}
       <div className="flex items-center justify-between mb-4">
         <div className="h-3.5 bg-[#eef0f3] rounded-full w-28" />

@@ -61,7 +61,7 @@ export const CategoryBudgetCard: React.FC<CategoryBudgetCardProps> = ({
       totalBudget > 0 ? Math.round((totalBudget * percentage) / 100) : 0;
 
     return (
-      <div className="bg-[#ffffff] border border-[#dedfe2] rounded-[16px] p-3.5 flex flex-col gap-2.5 transition-all shadow-2xs hover:border-[#0052ff]/40">
+      <div className="bg-[#ffffff] border border-[#dedfe2] rounded-[16px] p-3.5 flex flex-col gap-2.5 transition-all hover:border-[#0052ff]/40">
         {/* Row 1: Left = Icon + Name + Description; Right = Calculated Money Amount */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -102,13 +102,24 @@ export const CategoryBudgetCard: React.FC<CategoryBudgetCardProps> = ({
               max="100"
               step="1"
               value={percentage}
+              disabled={isLocked}
               onChange={(e) =>
-                onPercentageChange?.(category.id, Number(e.target.value))
+                !isLocked && onPercentageChange?.(category.id, Number(e.target.value))
               }
-              className="w-full h-2 bg-[#eef0f3] rounded-full appearance-none cursor-pointer accent-[#0052ff]"
-              style={{
-                background: `linear-gradient(to right, ${category.color} 0%, ${category.color} ${percentage}%, #eef0f3 ${percentage}%, #eef0f3 100%)`
-              }}
+              className={`w-full h-2 bg-[#eef0f3] rounded-full appearance-none transition-opacity ${
+                isLocked
+                  ? 'opacity-40 cursor-not-allowed pointer-events-none'
+                  : 'cursor-pointer'
+              }`}
+              style={
+                isLocked
+                  ? {
+                      background: `linear-gradient(to right, ${category.color}60 0%, ${category.color}60 ${percentage}%, #eef0f3 ${percentage}%, #eef0f3 100%)`,
+                    }
+                  : {
+                      background: `linear-gradient(to right, ${category.color} 0%, ${category.color} ${percentage}%, #eef0f3 ${percentage}%, #eef0f3 100%)`,
+                    }
+              }
             />
           </div>
 
@@ -138,15 +149,21 @@ export const CategoryBudgetCard: React.FC<CategoryBudgetCardProps> = ({
                 min="0"
                 max="100"
                 value={percentage}
+                readOnly={isLocked}
                 onChange={(e) =>
+                  !isLocked &&
                   onPercentageChange?.(
                     category.id,
                     parseInt(e.target.value) || 0
                   )
                 }
-                className="w-full h-7.5 pr-5 pl-2 text-right bg-[#f7f8f9] border border-[#dedfe2] rounded-full text-xs font-bold text-[#0a0b0d] focus:outline-none focus:border-[#0052ff] focus:bg-[#ffffff] transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className={`w-full h-7.5 pr-5 pl-2 text-right border rounded-full text-xs font-bold transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
+                  isLocked
+                    ? 'bg-[#eef0f3] border-[#dedfe2] text-[#8a919e] cursor-not-allowed focus:outline-none'
+                    : 'bg-[#f7f8f9] border-[#dedfe2] text-[#0a0b0d] focus:outline-none focus:border-[#0052ff] focus:bg-[#ffffff] cursor-text'
+                }`}
               />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#5b616e] pointer-events-none select-none">
+              <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold pointer-events-none select-none ${isLocked ? 'text-[#8a919e]' : 'text-[#5b616e]'}`}>
                 %
               </span>
             </div>
