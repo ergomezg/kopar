@@ -17,6 +17,12 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { CURRENCIES } from '../tabs/HogarTab';
 import { AppLogo } from '../AppLogo';
+import { LegalReaderModal } from '../modals/LegalReaderModal';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { createHouseholdWithAdmin, joinHouseholdByCode } from '../../services/koparApi';
+import { INITIAL_CATEGORIES } from '../../data';
+import { getInitialsAvatar } from '../../utils/storageSanitizers';
+import { mapAuthErrorToSpanish } from '../../utils/authErrorMapper';
 
 interface AuthScreenProps {
   initialMode?: 'login' | 'signup';
@@ -30,6 +36,7 @@ interface AuthScreenProps {
     householdName?: string;
     householdCode?: string;
     currency?: string;
+    isCloudAuth?: boolean;
   }) => void;
 }
 
@@ -71,6 +78,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<'terms' | 'privacy' | null>(null);
 
   // Quick Demo Login Helper
   const handleDemoLogin = (memberName: string, memberEmail: string) => {
@@ -114,7 +122,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }, 700);
   };
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
@@ -129,9 +137,41 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }
 
     setIsSubmitting(true);
+
+    if (isSupabaseConfigured) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: loginEmail.trim(),
+          password: loginPassword,
+        });
+        if (error) {
+          setErrorMsg(mapAuthErrorToSpanish(error));
+          return;
+        }
+        if (data.user) {
+          const fallbackName =
+            (data.user.user_metadata?.name as string | undefined) ||
+            loginEmail.split('@')[0].replace('.', ' ');
+          onAuthSuccess({
+            id: data.user.id,
+            name: fallbackName,
+            email: data.user.email || loginEmail.trim(),
+            avatar: getInitialsAvatar(fallbackName),
+            role: 'member',
+            isCloudAuth: true,
+          });
+        }
+      } catch (err) {
+        setErrorMsg(mapAuthErrorToSpanish(err));
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     setTimeout(() => {
       setIsSubmitting(false);
-      // Simulate successful login
+      // Local fallback when Supabase env is not configured
       onAuthSuccess({
         id: `user_${Date.now()}`,
         name: loginEmail.split('@')[0].replace('.', ' '),
@@ -142,7 +182,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }, 800);
   };
 
-  const handleSignupSubmit = (e: React.FormEvent) => {
+  const handleSignupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
@@ -179,6 +219,73 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     const userRole = householdMode === 'join' ? 'member' : 'admin';
 
     setIsSubmitting(true);
+
+    if (isSupabaseConfigured) {
+      try {
+        const cleanName = signupName.trim();
+        const cleanEmail = signupEmail.trim();
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password: signupPassword,
+          options: {
+            data: { name: cleanName },
+          },
+        });
+
+        if (error) {
+          setErrorMsg(mapAuthErrorToSpanish(error));
+          return;
+        }
+
+        if (!data.session || !data.user) {
+          setErrorMsg(
+            'Cuenta creada. Revisa tu correo para confirmar tu cuenta y luego inicia sesión.'
+          );
+          return;
+        }
+
+        const avatar = getInitialsAvatar(cleanName);
+
+        if (householdMode === 'create') {
+          const generatedCode = `KOPAR-${Math.floor(1000 + Math.random() * 9000)}`;
+          await createHouseholdWithAdmin({
+            householdName: householdName.trim() || 'Mi Hogar Principal',
+            code: generatedCode,
+            currency: selectedCurrency,
+            defaultSplitRule: '50_50',
+            memberName: cleanName,
+            memberEmail: cleanEmail,
+            memberAvatar: avatar,
+            categories: INITIAL_CATEGORIES,
+          });
+        } else {
+          await joinHouseholdByCode({
+            code: inviteCode.trim().toUpperCase(),
+            memberName: cleanName,
+            memberEmail: cleanEmail,
+            memberAvatar: avatar,
+          });
+        }
+
+        onAuthSuccess({
+          id: data.user.id,
+          name: cleanName,
+          email: cleanEmail,
+          avatar,
+          role: userRole,
+          householdName: householdMode === 'create' ? householdName : undefined,
+          householdCode: householdMode === 'join' ? inviteCode.trim().toUpperCase() : undefined,
+          currency: selectedCurrency,
+          isCloudAuth: true,
+        });
+      } catch (err) {
+        setErrorMsg(mapAuthErrorToSpanish(err));
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     setTimeout(() => {
       setIsSubmitting(false);
       onAuthSuccess({
@@ -194,9 +301,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }, 900);
   };
 
-  const handleForgotSubmit = (e: React.FormEvent) => {
+  const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotEmail || !forgotEmail.includes('@')) return;
+
+    if (isSupabaseConfigured) {
+      const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail.trim());
+      if (error) {
+        setErrorMsg(mapAuthErrorToSpanish(error));
+        setShowForgotModal(false);
+        return;
+      }
+    }
+
     setForgotSuccess(true);
     setTimeout(() => {
       setShowForgotModal(false);
@@ -656,9 +773,24 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   onChange={(e) => setAcceptTerms(e.target.checked)}
                   className="w-4 h-4 rounded border-[#dedfe2] text-[#0052ff] focus:ring-[#0052ff]"
                 />
-                <label htmlFor="acceptTerms" className="text-[11px] font-medium text-[#5b616e] cursor-pointer leading-tight">
-                  Acepto los <span className="text-[#0052ff] underline">Términos de Servicio</span> y la <span className="text-[#0052ff] underline">Política de Privacidad</span>.
-                </label>
+                <span className="text-[11px] font-medium text-[#5b616e] leading-tight">
+                  Acepto los{' '}
+                  <button
+                    type="button"
+                    onClick={() => setLegalModalTab('terms')}
+                    className="text-[#0052ff] underline font-medium hover:text-[#0045d8] cursor-pointer"
+                  >
+                    Términos de Servicio
+                  </button>{' '}
+                  y la{' '}
+                  <button
+                    type="button"
+                    onClick={() => setLegalModalTab('privacy')}
+                    className="text-[#0052ff] underline font-medium hover:text-[#0045d8] cursor-pointer"
+                  >
+                    Política de Privacidad
+                  </button>.
+                </span>
               </div>
 
               {/* Submit Button */}
@@ -733,6 +865,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
         )}
       </AnimatePresence>
+
+      {/* Legal Reader Modal for Terms and Privacy */}
+      <LegalReaderModal
+        isOpen={legalModalTab !== null}
+        initialTab={legalModalTab || 'terms'}
+        onClose={() => setLegalModalTab(null)}
+      />
     </div>
   );
 };
