@@ -1,18 +1,18 @@
 # Bloqueadores y Riesgos Activos — KOPAR
 
-- **Última revisión:** 2026-08-26
+- **Última revisión:** 2026-12-13
 
 ---
 
 ## 1. Bloqueadores Técnicos Actuales
 
-- **Entorno Local sin `node_modules`:**
-  - *Descripción:* En la máquina local el comando `npm install` no se ha ejecutado recientemente en este directorio de trabajo, lo que impide correr `npm run lint` (`tsc --noEmit`) directamente sin `npx`.
-  - *Impacto:* La verificación estática de TypeScript depende de que las dependencias locales estén instaladas en el host.
-  - *Acción requerida:* El usuario o entorno debe ejecutar `npm install` o `bun install` cuando se desee levantar el servidor de desarrollo (`npm run dev`).
+- *Sin bloqueadores críticos activos.*
+  - **(Resuelto 2026-12-13):** Dependencias locales (`node_modules`), `@supabase/supabase-js` y tipos de Vite (`src/vite-env.d.ts`) instalados y verificados (`npm run lint`, `npm test` y `npm run build` en verde).
 
 ---
 
 ## 2. Riesgos y Puntos de Atención
-- **Tamaño de `App.tsx`:** Cuenta con más de 700 líneas. Si bien funciona de forma estable, futuras adiciones de lógica deben extraerse a hooks para evitar regresiones.
+- **(Mitigado 2026-12-13 — P1) Tamaño de `App.tsx`:** Reducido de 763 a 305 líneas tras extraer `useAuth`, `useHousehold`, `useExpenses` y `storageSanitizers.ts`; la UI quedó desacoplada y lista para conectar Supabase en P2.
 - **Sincronización multi-pestaña:** Actualmente el estado vive en memoria React con hidratación inicial desde `localStorage`. Cambios en una pestaña no se reflejan automáticamente en otra sin refrescar.
+- **(Resuelto 2026-12-13) Working tree con cambios previos sin commitear:** Cambios acumulados consolidados en commits atómicos sobre `main` y capturas QA PNG ignoradas en `.gitignore`.
+- **Tamaño de bundle principal:** `vite build` advierte que el chunk JS principal supera 500 kB (569 kB sin comprimir / 158.6 kB gzip); considerar code-splitting en una fase posterior.
